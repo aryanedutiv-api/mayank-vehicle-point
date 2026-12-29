@@ -39,7 +39,7 @@
         <div class="admin-toolbar">
           <div class="filter-tabs" id="adminTabs">
             <button type="button" data-tab="vehicles" class="active">Vehicles</button>
-            <button type="button" data-tab="add">Add Vehicle</button>
+            <button type="button" data-tab="add">➕ Add Car / Bike</button>
             <button type="button" data-tab="requests">Sell Requests</button>
             <button type="button" data-tab="customers">Customers</button>
             <button type="button" data-tab="settings">Settings</button>
@@ -50,6 +50,8 @@
 
         <div data-admin-pane="vehicles">
           <div class="export-bar">
+            <button type="button" class="btn btn-primary" id="addCarBtn">➕ Add Car</button>
+            <button type="button" class="btn btn-primary" id="addBikeBtn">➕ Add Bike</button>
             <button type="button" class="btn btn-outline btn-small" id="exportVehiclesBtn">⬇ Excel (Vehicles)</button>
           </div>
           <div id="adminVehicleList" class="admin-list"></div>
@@ -95,7 +97,7 @@
             <div class="wide photo-preview" id="photoPreview"></div>
             <label class="wide">Features<textarea name="features" rows="2" maxlength="1000" placeholder="Power steering, ABS, Airbags…"></textarea></label>
             <label class="wide">Description<textarea name="description" rows="4" maxlength="3000"></textarea></label>
-            <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">Add Vehicle</button>
+            <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">➕ Add Car / Bike</button>
             <button type="button" class="btn btn-outline" id="vehicleCancelEditBtn" hidden>Cancel Edit</button>
           </form>
         </div>

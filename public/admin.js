@@ -146,10 +146,18 @@ function resetVehicleForm() {
   form.elements.namedItem("id").value = "";
   state.uploadedPhotos = [];
   renderPhotoPreview();
-  $("#vehicleSubmitBtn").textContent = "Add Vehicle";
+  $("#vehicleSubmitBtn").textContent = "➕ Add Car / Bike";
   $("#vehicleCancelEditBtn").hidden = true;
 }
 $("#vehicleCancelEditBtn").addEventListener("click", resetVehicleForm);
+function openAddForm(type) {
+  resetVehicleForm();
+  $("#vehicleForm").elements.namedItem("type").value = type;
+  $('[data-tab="add"]').click();
+  $("#vehicleForm").scrollIntoView({ behavior: "smooth" });
+}
+$("#addCarBtn").addEventListener("click", () => openAddForm("car"));
+$("#addBikeBtn").addEventListener("click", () => openAddForm("bike"));
 
 async function setVehicleStatus(id, status) {
   const v = state.adminVehicles.find((item) => item.id === id);
