@@ -308,3 +308,24 @@ img, video { max-width: 100%; }
   .hero-compact .hero-actions { flex-wrap: nowrap; }
   .hero-compact .btn { flex: 1; padding: 14px 8px; font-size: 15px; white-space: nowrap; }
 }
+
+/* Owner / founder */
+.owner-card {
+  display: flex; gap: 28px; align-items: center; max-width: 920px; margin: 0 auto;
+  background: var(--white); border: 1px solid var(--grey-line); border-radius: var(--radius);
+  padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+}
+.owner-photo {
+  width: 240px; height: 300px; object-fit: cover; object-position: top;
+  border-radius: 14px; flex: none; border: 3px solid var(--red);
+}
+.owner-text h3 { margin: 0 0 2px; font-size: 26px; }
+.owner-role { margin: 0 0 14px; color: var(--red); font-weight: 700; }
+.owner-text p { color: #333; }
+.owner-quote { font-style: italic; font-weight: 600; color: var(--ink) !important;
+  border-left: 4px solid var(--red); padding-left: 14px; }
+@media (max-width: 720px) {
+  .owner-card { flex-direction: column; text-align: center; padding: 22px 18px; gap: 18px; }
+  .owner-photo { width: 190px; height: 238px; }
+  .owner-quote { border-left: 0; padding-left: 0; }
+}
