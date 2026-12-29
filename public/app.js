@@ -232,15 +232,15 @@ $("#sellForm").addEventListener("submit", async (e) => {
   }
 });
 
-// ---------- admin ----------
-$("#adminBtn").addEventListener("click", () => {
+// ---------- admin (hidden from public nav; open via #admin in the URL) ----------
+function openAdminFromHash() {
+  if (location.hash !== "#admin") return;
   const section = $("#admin");
-  section.hidden = !section.hidden;
-  if (!section.hidden) {
-    section.scrollIntoView({ behavior: "smooth" });
-    if (adminToken()) showAdminPanel();
-  }
-});
+  section.hidden = false;
+  section.scrollIntoView({ behavior: "smooth" });
+  if (adminToken()) showAdminPanel();
+}
+window.addEventListener("hashchange", openAdminFromHash);
 
 async function showAdminPanel() {
   try {
@@ -447,6 +447,7 @@ $("#settingsForm").addEventListener("submit", async (e) => {
 // ---------- init ----------
 loadSettings();
 loadVehicles();
+openAdminFromHash();
 if (adminToken()) {
   // Keep admin section hidden until opened, but validate the token lazily.
 }
