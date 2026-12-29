@@ -1,0 +1,21 @@
+# Mayank Vehicle Point — Cloudflare Pages + D1
+# Docs: see DEPLOYMENT.md for the full step-by-step.
+
+name = "mayank-vehicle-point"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "public"
+
+# D1 database binding. Create the database first:
+#   wrangler d1 create mayank-vehicle-point-db
+# then replace database_id below with the id that command prints.
+# (When deploying through the Cloudflare dashboard instead, bind D1 as "DB"
+#  in Pages project → Settings → Functions → D1 database bindings.)
+[[d1_databases]]
+binding = "DB"
+database_name = "mayank-vehicle-point-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# ADMIN_PASSWORD is a secret — never commit it here.
+# Set it with:  wrangler pages secret put ADMIN_PASSWORD
+# or in the dashboard: Pages project → Settings → Environment variables
+# (mark it as a secret / encrypted).

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mayank Vehicle Point — Buy • Sell • Exchange Cars &amp; Bikes</title>
+  <meta name="description" content="Mayank Vehicle Point (MVP): buy, sell and exchange cars and bikes. Full vehicle details, direct WhatsApp contact." />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Mayank Vehicle Point home">
+      <img src="/logo.svg" alt="MVP — Mayank Vehicle Point logo" class="brand-logo" />
+      <span class="brand-text">
+        <strong>MAYANK <span class="red">VEHICLE</span> POINT</strong>
+        <small>BUY • SELL • EXCHANGE</small>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="#vehicles" data-filter-link="car">Cars</a>
+      <a href="#vehicles" data-filter-link="bike">Bikes</a>
+      <a href="#sell">Sell / Exchange</a>
+      <button type="button" class="nav-btn" id="customerAuthBtn">Customer Login</button>
+      <button type="button" class="nav-btn nav-btn-ghost" id="adminBtn">Admin</button>
+      <button type="button" class="btn btn-whatsapp" data-contact>Contact Us</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <img src="/logo.svg" alt="" class="hero-logo" />
+      <h1>Mayank Vehicle Point</h1>
+      <p class="hero-tagline">BUY <span class="red">•</span> SELL <span class="red">•</span> EXCHANGE</p>
+      <p class="hero-sub">Quality pre-owned cars &amp; bikes with full details.
+        Browse freely — login only when you open a vehicle. Talk to us directly on WhatsApp.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#vehicles">Browse Vehicles</a>
+        <a class="btn btn-outline" href="#sell">Sell Your Vehicle</a>
+        <button type="button" class="btn btn-whatsapp" data-contact>Contact Us on WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- Listings -->
+    <section id="vehicles" class="section">
+      <div class="section-head">
+        <h2>Available Cars &amp; Bikes</h2>
+        <p>Click any vehicle to see its full details (customer login required).</p>
+      </div>
+      <div class="filters" role="search">
+        <div class="filter-tabs" id="typeTabs">
+          <button type="button" data-type="" class="active">All</button>
+          <button type="button" data-type="car">Cars</button>
+          <button type="button" data-type="bike">Bikes</button>
+        </div>
+        <input id="searchInput" type="search" placeholder="Search brand or model…" aria-label="Search brand or model" />
+        <select id="fuelSelect" aria-label="Fuel type">
+          <option value="">All fuel</option>
+          <option>Petrol</option>
+          <option>Diesel</option>
+          <option>CNG</option>
+          <option>Electric</option>
+          <option>Hybrid</option>
+        </select>
+      </div>
+      <div id="vehicleGrid" class="vehicle-grid" aria-live="polite"></div>
+      <p id="vehicleEmpty" class="empty" hidden>No vehicles match right now. Please check back soon, or contact us on WhatsApp.</p>
+    </section>
+
+    <!-- Sell / exchange -->
+    <section id="sell" class="section section-alt">
+      <div class="section-head">
+        <h2>Sell or Exchange Your Vehicle</h2>
+        <p>Tell us about your car or bike and we will call you back.</p>
+      </div>
+      <form id="sellForm" class="card-form">
+        <label>Your name *<input name="name" required maxlength="80" autocomplete="name" /></label>
+        <label>Mobile number *<input name="mobile" required inputmode="numeric" maxlength="13" placeholder="10-digit mobile" autocomplete="tel" /></label>
+        <label>I want to
+          <select name="intent">
+            <option value="sell">Sell my vehicle</option>
+            <option value="exchange">Exchange my vehicle</option>
+          </select>
+        </label>
+        <label>Vehicle type
+          <select name="type">
+            <option value="car">Car</option>
+            <option value="bike">Bike</option>
+          </select>
+        </label>
+        <label>Brand<input name="brand" maxlength="80" placeholder="e.g. Maruti Suzuki" /></label>
+        <label>Model<input name="model" maxlength="80" placeholder="e.g. Swift VDi" /></label>
+        <label>Year<input name="year" type="number" min="1980" max="2100" placeholder="e.g. 2019" /></label>
+        <label>KM driven<input name="km_driven" type="number" min="0" placeholder="e.g. 45000" /></label>
+        <label class="wide">Message<textarea name="message" rows="3" maxlength="1000" placeholder="Anything we should know?"></textarea></label>
+        <button type="submit" class="btn btn-primary wide">Send Request</button>
+        <p class="form-msg" id="sellMsg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Admin -->
+    <section id="admin" class="section" hidden>
+      <div class="section-head">
+        <h2>Admin Portal</h2>
+        <p>Owner only — manage vehicles, requests, customers and settings.</p>
+      </div>
+
+      <form id="adminLoginForm" class="card-form narrow">
+        <label>Admin password<input name="password" type="password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn btn-primary">Login as Admin</button>
+        <p class="form-msg" id="adminLoginMsg" role="status"></p>
+      </form>
+
+      <div id="adminPanel" hidden>
+        <div class="admin-toolbar">
+          <div class="filter-tabs" id="adminTabs">
+            <button type="button" data-tab="vehicles" class="active">Vehicles</button>
+            <button type="button" data-tab="add">Add Vehicle</button>
+            <button type="button" data-tab="requests">Sell Requests</button>
+            <button type="button" data-tab="customers">Customers</button>
+            <button type="button" data-tab="settings">Settings</button>
+          </div>
+          <button type="button" class="btn btn-outline" id="adminLogoutBtn">Admin Logout</button>
+        </div>
+        <p class="form-msg" id="adminMsg" role="status"></p>
+
+        <div data-admin-pane="vehicles">
+          <div id="adminVehicleList" class="admin-list"></div>
+        </div>
+
+        <div data-admin-pane="add" hidden>
+          <form id="vehicleForm" class="card-form">
+            <input type="hidden" name="id" />
+            <label>Type
+              <select name="type"><option value="car">Car</option><option value="bike">Bike</option></select>
+            </label>
+            <label>Brand *<input name="brand" required maxlength="80" /></label>
+            <label>Model *<input name="model" required maxlength="80" /></label>
+            <label>Variant<input name="variant" maxlength="80" /></label>
+            <label>Year *<input name="year" type="number" required min="1980" max="2100" /></label>
+            <label>Fuel
+              <select name="fuel">
+                <option value="">Select</option><option>Petrol</option><option>Diesel</option>
+                <option>CNG</option><option>Electric</option><option>Hybrid</option>
+              </select>
+            </label>
+            <label>Transmission
+              <select name="transmission">
+                <option value="">Select</option><option>Manual</option><option>Automatic</option>
+              </select>
+            </label>
+            <label>KM driven<input name="km_driven" type="number" min="0" value="0" /></label>
+            <label>Owner count<input name="owner_count" type="number" min="1" max="10" value="1" /></label>
+            <label>Color<input name="color" maxlength="50" /></label>
+            <label>Registration no.<input name="registration" maxlength="30" placeholder="DL8C AB 1234" /></label>
+            <label>Insurance<input name="insurance" maxlength="120" placeholder="Comprehensive till Mar 2027" /></label>
+            <label>Status
+              <select name="status">
+                <option value="available">Available</option>
+                <option value="sold">Sold</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </label>
+            <label class="wide">Photo URLs (one per line)
+              <textarea name="photo_urls" rows="3" placeholder="https://…/photo1.jpg"></textarea>
+            </label>
+            <label class="wide">Features<textarea name="features" rows="2" maxlength="1000" placeholder="Power steering, ABS, Airbags…"></textarea></label>
+            <label class="wide">Description<textarea name="description" rows="4" maxlength="3000"></textarea></label>
+            <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">Add Vehicle</button>
+            <button type="button" class="btn btn-outline" id="vehicleCancelEditBtn" hidden>Cancel Edit</button>
+          </form>
+        </div>
+
+        <div data-admin-pane="requests" hidden>
+          <div id="adminRequestList" class="admin-list"></div>
+        </div>
+
+        <div data-admin-pane="customers" hidden>
+          <div id="adminCustomerList" class="admin-list"></div>
+        </div>
+
+        <div data-admin-pane="settings" hidden>
+          <form id="settingsForm" class="card-form">
+            <label>Business name<input name="business_name" maxlength="120" /></label>
+            <label>Tagline<input name="tagline" maxlength="120" /></label>
+            <label>Business WhatsApp number
+              <input name="whatsapp" inputmode="numeric" maxlength="13" placeholder="10-digit number" />
+            </label>
+            <label>Phone<input name="phone" maxlength="30" /></label>
+            <label>Address<input name="address" maxlength="300" /></label>
+            <label>Opening hours<input name="hours" maxlength="120" placeholder="Mon–Sun, 10 AM – 8 PM" /></label>
+            <button type="submit" class="btn btn-primary wide">Save Settings</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="/logo.svg" alt="" class="footer-logo" />
+    <p><strong id="footerName">Mayank Vehicle Point</strong> — BUY • SELL • EXCHANGE</p>
+    <p id="footerMeta"></p>
+    <button type="button" class="btn btn-whatsapp" data-contact>Contact Us on WhatsApp</button>
+  </footer>
+
+  <!-- Customer login / register modal -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button type="button" class="modal-close" data-close-auth aria-label="Close">×</button>
+      <h3 id="authTitle">Customer Login</h3>
+      <p class="modal-sub">Login to view full vehicle details.</p>
+      <div class="filter-tabs" id="authTabs">
+        <button type="button" data-auth-tab="login" class="active">Login</button>
+        <button type="button" data-auth-tab="register">New Customer</button>
+      </div>
+      <form id="loginForm" class="stack-form">
+        <label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="13" autocomplete="tel" /></label>
+        <label>4-digit PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" autocomplete="current-password" /></label>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+      <form id="registerForm" class="stack-form" hidden>
+        <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
+        <label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="13" autocomplete="tel" /></label>
+        <label>Create 4-digit PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" autocomplete="new-password" /></label>
+        <button type="submit" class="btn btn-primary">Register &amp; Continue</button>
+      </form>
+      <p class="form-msg" id="authMsg" role="status"></p>
+    </div>
+  </div>
+
+  <!-- Vehicle details modal -->
+  <div class="modal-backdrop" id="detailsModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+      <button type="button" class="modal-close" data-close-details aria-label="Close">×</button>
+      <div id="detailsBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
