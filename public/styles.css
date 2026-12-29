@@ -329,3 +329,28 @@ img, video { max-width: 100%; }
   .owner-photo { width: 190px; height: 238px; }
   .owner-quote { border-left: 0; padding-left: 0; }
 }
+
+/* Admin portal responsive */
+.admin-page { padding-bottom: 0 !important; }
+@media (max-width: 720px) {
+  .admin-page .section { padding: 24px 12px 40px; }
+  .admin-page .section-head h2 { font-size: 28px; }
+  .card-form.narrow { max-width: 100%; }
+  .admin-toolbar .filter-tabs { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .admin-toolbar .filter-tabs::-webkit-scrollbar { display: none; }
+  #adminLogoutBtn { width: 100%; }
+  .admin-row-main { align-items: flex-start; }
+  .photo-preview img, .photo-preview video { width: 76px; height: 56px; }
+}
+@media (min-width: 721px) and (max-width: 1024px) {
+  .admin-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .admin-row { flex-direction: column; align-items: stretch; }
+  .admin-actions .btn { flex: 1; }
+}
+@media (min-width: 1025px) {
+  .admin-page .section { max-width: 1240px; }
+  .admin-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .admin-row { flex-direction: column; align-items: stretch; }
+  .admin-actions .btn { flex: 1; }
+  #vehicleForm, #settingsForm { grid-template-columns: repeat(3, 1fr); }
+}
