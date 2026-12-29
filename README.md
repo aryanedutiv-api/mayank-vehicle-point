@@ -26,7 +26,9 @@ cars & bikes buy/sell/exchange business.
 
 ```
 public/
-  index.html      page shell (hero, listings, sell form, admin, modals)
+  index.html      page shell (hero, listings, sell form, modals)
+  admin.html      separate admin page, served at /admin
+  admin.js        admin page logic
   styles.css      black / white / red MVP branding
   app.js          all frontend logic
   logo.svg        SVG recreation of the MVP logo (see "Logo" below)
@@ -56,7 +58,7 @@ npm run db:schema:local     # create local D1 tables
 npm run dev                 # wrangler pages dev public
 ```
 
-Then open the printed local URL. Admin Portal: click **Admin** in the header
+Then open the printed local URL. Admin Portal: open **/admin** on the site
 and login with the `ADMIN_PASSWORD` from `.dev.vars`.
 
 ## Deployment

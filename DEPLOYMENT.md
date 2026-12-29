@@ -86,7 +86,7 @@ Note: with CLI deploys, the D1 binding comes from `wrangler.toml`, so the
 
 ## After deploying — owner checklist
 
-1. Open the site, click **Admin**, login with `ADMIN_PASSWORD`.
+1. Open the site with **/admin** at the end of the URL, login with `ADMIN_PASSWORD`.
 2. **Admin → Settings**: confirm the WhatsApp number (`917880525654`),
    add address / hours / phone if wanted, Save.
 3. **Admin → Add Vehicle**: add the first car/bike with full details and

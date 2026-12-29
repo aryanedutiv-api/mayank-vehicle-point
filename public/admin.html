@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Mayank Vehicle Point</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Mayank Vehicle Point home">
+      <img src="/logo.svg" alt="MVP — Mayank Vehicle Point logo" class="brand-logo" />
+      <span class="brand-text">
+        <strong>MAYANK <span class="red">VEHICLE</span> POINT</strong>
+        <small>ADMIN</small>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="/">← Back to Website</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="admin" class="section">
+      <div class="section-head">
+        <h2>Admin Portal</h2>
+        <p>Owner only — manage vehicles, requests and settings.</p>
+      </div>
+
+      <form id="adminLoginForm" class="card-form narrow">
+        <label>Admin password<input name="password" type="password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn btn-primary">Login as Admin</button>
+        <p class="form-msg" id="adminLoginMsg" role="status"></p>
+      </form>
+
+      <div id="adminPanel" hidden>
+        <div class="admin-toolbar">
+          <div class="filter-tabs" id="adminTabs">
+            <button type="button" data-tab="vehicles" class="active">Vehicles</button>
+            <button type="button" data-tab="add">Add Vehicle</button>
+            <button type="button" data-tab="requests">Sell Requests</button>
+            <button type="button" data-tab="settings">Settings</button>
+          </div>
+          <button type="button" class="btn btn-outline" id="adminLogoutBtn">Admin Logout</button>
+        </div>
+        <p class="form-msg" id="adminMsg" role="status"></p>
+
+        <div data-admin-pane="vehicles">
+          <div id="adminVehicleList" class="admin-list"></div>
+        </div>
+
+        <div data-admin-pane="add" hidden>
+          <form id="vehicleForm" class="card-form">
+            <input type="hidden" name="id" />
+            <label>Type
+              <select name="type"><option value="car">Car</option><option value="bike">Bike</option></select>
+            </label>
+            <label>Brand *<input name="brand" required maxlength="80" /></label>
+            <label>Model *<input name="model" required maxlength="80" /></label>
+            <label>Variant<input name="variant" maxlength="80" /></label>
+            <label>Year *<input name="year" type="number" required min="1980" max="2100" /></label>
+            <label>Fuel
+              <select name="fuel">
+                <option value="">Select</option><option>Petrol</option><option>Diesel</option>
+                <option>CNG</option><option>Electric</option><option>Hybrid</option>
+              </select>
+            </label>
+            <label>Transmission
+              <select name="transmission">
+                <option value="">Select</option><option>Manual</option><option>Automatic</option>
+              </select>
+            </label>
+            <label>KM driven<input name="km_driven" type="number" min="0" value="0" /></label>
+            <label>Owner count<input name="owner_count" type="number" min="1" max="10" value="1" /></label>
+            <label>Color<input name="color" maxlength="50" /></label>
+            <label>Registration no.<input name="registration" maxlength="30" placeholder="DL8C AB 1234" /></label>
+            <label>Insurance<input name="insurance" maxlength="120" placeholder="Comprehensive till Mar 2027" /></label>
+            <label>Status
+              <select name="status">
+                <option value="available">Available</option>
+                <option value="sold">Sold</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </label>
+            <label class="wide">Photo URLs (one per line)
+              <textarea name="photo_urls" rows="3" placeholder="https://…/photo1.jpg"></textarea>
+            </label>
+            <label class="wide">Features<textarea name="features" rows="2" maxlength="1000" placeholder="Power steering, ABS, Airbags…"></textarea></label>
+            <label class="wide">Description<textarea name="description" rows="4" maxlength="3000"></textarea></label>
+            <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">Add Vehicle</button>
+            <button type="button" class="btn btn-outline" id="vehicleCancelEditBtn" hidden>Cancel Edit</button>
+          </form>
+        </div>
+
+        <div data-admin-pane="requests" hidden>
+          <div id="adminRequestList" class="admin-list"></div>
+        </div>
+
+
+        <div data-admin-pane="settings" hidden>
+          <form id="settingsForm" class="card-form">
+            <label>Business name<input name="business_name" maxlength="120" /></label>
+            <label>Tagline<input name="tagline" maxlength="120" /></label>
+            <label>Business WhatsApp number
+              <input name="whatsapp" inputmode="numeric" maxlength="13" placeholder="10-digit number" />
+            </label>
+            <label>Phone<input name="phone" maxlength="30" /></label>
+            <label>Address<input name="address" maxlength="300" /></label>
+            <label>Opening hours<input name="hours" maxlength="120" placeholder="Mon–Sun, 10 AM – 8 PM" /></label>
+            <button type="submit" class="btn btn-primary wide">Save Settings</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

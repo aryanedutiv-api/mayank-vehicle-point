@@ -1,0 +1,246 @@
+// Mayank Vehicle Point — admin page (/admin). Owner only, password-protected.
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const state = { settings: {}, adminVehicles: [] };
+const adminToken = () => localStorage.getItem("mvp_admin_token") || "";
+
+function esc(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+async function api(path, { method = "GET", body, token } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: {
+      ...(body ? { "content-type": "application/json" } : {}),
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* non-JSON */ }
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.code = data.code;
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function setMsg(el, message, kind = "") {
+  el.textContent = message || "";
+  el.className = `form-msg ${kind}`.trim();
+}
+
+// ---------- admin panel ----------
+
+async function showAdminPanel() {
+  try {
+    await api("/api/admin/settings", { token: adminToken() });
+  } catch {
+    localStorage.removeItem("mvp_admin_token");
+    $("#adminPanel").hidden = true;
+    $("#adminLoginForm").hidden = false;
+    return;
+  }
+  $("#adminLoginForm").hidden = true;
+  $("#adminPanel").hidden = false;
+  loadAdminVehicles();
+  loadAdminRequests();
+  loadAdminSettings();
+}
+
+$("#adminLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const data = await api("/api/admin/login", { method: "POST", body: formData(e.currentTarget) });
+    localStorage.setItem("mvp_admin_token", data.token);
+    e.currentTarget.reset();
+    setMsg($("#adminLoginMsg"), "");
+    showAdminPanel();
+  } catch (err) { setMsg($("#adminLoginMsg"), err.message, "error"); }
+});
+
+$("#adminLogoutBtn").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", { method: "POST", token: adminToken() }); } catch { /* ignore */ }
+  localStorage.removeItem("mvp_admin_token");
+  $("#adminPanel").hidden = true;
+  $("#adminLoginForm").hidden = false;
+});
+
+$("#adminTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-tab]");
+  if (!btn) return;
+  $$("#adminTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+  $$("[data-admin-pane]").forEach((pane) => { pane.hidden = pane.dataset.adminPane !== btn.dataset.tab; });
+});
+
+function adminMsg(message, kind = "success") { setMsg($("#adminMsg"), message, kind); }
+
+async function loadAdminVehicles() {
+  try {
+    const { vehicles } = await api("/api/admin/vehicles", { token: adminToken() });
+    state.adminVehicles = vehicles;
+    $("#adminVehicleList").innerHTML = vehicles.length
+      ? vehicles.map((v) => `
+        <div class="admin-row">
+          <div>
+            <h4>${esc(v.brand)} ${esc(v.model)} ${esc(v.variant)}
+              <span class="badge badge-${esc(v.type)}">${esc(v.type)}</span>
+              <span class="badge badge-${esc(v.status)}">${esc(v.status)}</span></h4>
+            <p>${esc(v.year)} • ${esc(v.fuel)} • ${Number(v.km_driven || 0).toLocaleString("en-IN")} km • ${esc(v.registration)}</p>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-outline btn-small" data-edit="${v.id}">Edit</button>
+            ${v.status !== "sold"
+              ? `<button type="button" class="btn btn-outline btn-small" data-sold="${v.id}">Mark Sold</button>`
+              : `<button type="button" class="btn btn-outline btn-small" data-available="${v.id}">Mark Available</button>`}
+            <button type="button" class="btn btn-danger btn-small" data-delete="${v.id}">Delete</button>
+          </div>
+        </div>`).join("")
+      : '<p class="empty">Abhi koi vehicle add nahi hai. "Add Vehicle" tab se pehli gaadi add karein.</p>';
+
+    $$("[data-edit]").forEach((b) => b.addEventListener("click", () => editVehicle(Number(b.dataset.edit))));
+    $$("[data-delete]").forEach((b) => b.addEventListener("click", () => deleteVehicle(Number(b.dataset.delete))));
+    $$("[data-sold]").forEach((b) => b.addEventListener("click", () => setVehicleStatus(Number(b.dataset.sold), "sold")));
+    $$("[data-available]").forEach((b) => b.addEventListener("click", () => setVehicleStatus(Number(b.dataset.available), "available")));
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+function editVehicle(id) {
+  const v = state.adminVehicles.find((item) => item.id === id);
+  if (!v) return;
+  const form = $("#vehicleForm");
+  for (const [key, value] of Object.entries(v)) {
+    const field = form.elements.namedItem(key);
+    if (!field) continue;
+    field.value = key === "photo_urls" ? (value || []).join("\n") : (value ?? "");
+  }
+  $("#vehicleSubmitBtn").textContent = "Save Changes";
+  $("#vehicleCancelEditBtn").hidden = false;
+  $('[data-tab="add"]').click();
+  form.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetVehicleForm() {
+  const form = $("#vehicleForm");
+  form.reset();
+  form.elements.namedItem("id").value = "";
+  $("#vehicleSubmitBtn").textContent = "Add Vehicle";
+  $("#vehicleCancelEditBtn").hidden = true;
+}
+$("#vehicleCancelEditBtn").addEventListener("click", resetVehicleForm);
+
+async function setVehicleStatus(id, status) {
+  const v = state.adminVehicles.find((item) => item.id === id);
+  if (!v) return;
+  try {
+    await api(`/api/admin/vehicles/${id}`, {
+      method: "PUT", token: adminToken(),
+      body: { ...v, status, photo_urls: v.photo_urls },
+    });
+    adminMsg(status === "sold" ? "Vehicle sold mark ho gaya." : "Vehicle available mark ho gaya.");
+    loadAdminVehicles();
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+async function deleteVehicle(id) {
+  if (!confirm("Is vehicle ko permanently delete karein?")) return;
+  try {
+    await api(`/api/admin/vehicles/${id}`, { method: "DELETE", token: adminToken() });
+    adminMsg("Vehicle delete ho gaya.");
+    loadAdminVehicles();
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+$("#vehicleForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const body = formData(form);
+  const id = body.id;
+  delete body.id;
+  try {
+    if (id) {
+      await api(`/api/admin/vehicles/${id}`, { method: "PUT", token: adminToken(), body });
+      adminMsg("Vehicle update ho gaya.");
+    } else {
+      await api("/api/admin/vehicles", { method: "POST", token: adminToken(), body });
+      adminMsg("Vehicle add ho gaya aur website par live hai.");
+    }
+    resetVehicleForm();
+    loadAdminVehicles();
+    $('[data-tab="vehicles"]').click();
+  } catch (err) { adminMsg(err.message, "error"); }
+});
+
+async function loadAdminRequests() {
+  try {
+    const { requests } = await api("/api/admin/sell-requests", { token: adminToken() });
+    $("#adminRequestList").innerHTML = requests.length
+      ? requests.map((r) => `
+        <div class="admin-row">
+          <div>
+            <h4>${esc(r.name)} — ${esc(r.mobile)}
+              <span class="badge badge-${esc(r.type)}">${esc(r.intent)}</span>
+              <span class="badge badge-hidden">${esc(r.status)}</span></h4>
+            <p>${esc(r.brand)} ${esc(r.model)} ${r.year ? `(${esc(r.year)})` : ""}
+               ${r.km_driven ? `• ${Number(r.km_driven).toLocaleString("en-IN")} km` : ""}
+               • ${esc(r.created_at)}</p>
+            ${r.message ? `<p>${esc(r.message)}</p>` : ""}
+          </div>
+          <div class="admin-actions">
+            <a class="btn btn-whatsapp btn-small" target="_blank" rel="noopener"
+               href="https://wa.me/91${esc(r.mobile)}">WhatsApp</a>
+            <button type="button" class="btn btn-outline btn-small" data-request-status="${r.id}:contacted">Contacted</button>
+            <button type="button" class="btn btn-outline btn-small" data-request-status="${r.id}:closed">Close</button>
+          </div>
+        </div>`).join("")
+      : '<p class="empty">Abhi koi sell/exchange request nahi hai.</p>';
+    $$("[data-request-status]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const [id, status] = b.dataset.requestStatus.split(":");
+        try {
+          await api(`/api/admin/sell-requests/${id}`, {
+            method: "PATCH", token: adminToken(), body: { status },
+          });
+          loadAdminRequests();
+        } catch (err) { adminMsg(err.message, "error"); }
+      })
+    );
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+async function loadAdminSettings() {
+  try {
+    const { settings } = await api("/api/admin/settings", { token: adminToken() });
+    const form = $("#settingsForm");
+    for (const [key, value] of Object.entries(settings)) {
+      const field = form.elements.namedItem(key);
+      if (field) field.value = value ?? "";
+    }
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+$("#settingsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const { settings } = await api("/api/admin/settings", {
+      method: "PUT", token: adminToken(), body: formData(e.currentTarget),
+    });
+    state.settings = { ...state.settings, ...settings };
+    adminMsg("Settings save ho gayi. Contact Us button ab is WhatsApp number par jayega.");
+  } catch (err) { adminMsg(err.message, "error"); }
+});
+
+
+// ---------- init ----------
+if (adminToken()) showAdminPanel();

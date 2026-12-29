@@ -1,1 +1,18 @@
-{"description":"Mayank Vehicle Point (MVP) — Buy, Sell, Exchange cars and bikes. Cloudflare Pages + Functions + D1, no build step.","devDependencies":{"wrangler":"^3.90.0"},"name":"mayank-vehicle-point","private":true,"scripts":{"check":"node --check public/app.js && node --check \"functions/api/[[path]].js\"","db:create":"wrangler d1 create mayank-vehicle-point-db","db:schema:local":"wrangler d1 execute mayank-vehicle-point-db --local --file=./schema.sql","db:schema:remote":"wrangler d1 execute mayank-vehicle-point-db --remote --file=./schema.sql","deploy":"wrangler pages deploy public","dev":"wrangler pages dev public"},"type":"module","version":"1.0.0"}
+{
+  "description": "Mayank Vehicle Point (MVP) \u2014 Buy, Sell, Exchange cars and bikes. Cloudflare Pages + Functions + D1, no build step.",
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  },
+  "name": "mayank-vehicle-point",
+  "private": true,
+  "scripts": {
+    "check": "node --check public/app.js && node --check public/admin.js && node --check \"functions/api/[[path]].js\"",
+    "db:create": "wrangler d1 create mayank-vehicle-point-db",
+    "db:schema:local": "wrangler d1 execute mayank-vehicle-point-db --local --file=./schema.sql",
+    "db:schema:remote": "wrangler d1 execute mayank-vehicle-point-db --remote --file=./schema.sql",
+    "deploy": "wrangler pages deploy public",
+    "dev": "wrangler pages dev public"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
