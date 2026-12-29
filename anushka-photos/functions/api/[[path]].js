@@ -29,8 +29,9 @@ async function ensureDb(db) {
     const defaults = { site_name: "Anushka", upi_id: "yadav94968@fam", tagline: "Exclusive Photo Packs", telegram_bot_token: "", telegram_chat_id: "", admin_password_hash: "" };
     await db.batch(Object.entries(defaults).map(([k, v]) => db.prepare("INSERT OR IGNORE INTO settings(k,v) VALUES(?,?)").bind(k, v)));
   }
+  const seedMark = await db.prepare("INSERT OR IGNORE INTO settings(k,v) VALUES('seeded_packs','1')").run();
   const p = await db.prepare("SELECT COUNT(*) c FROM packs").first();
-  if (!p.c) {
+  if (!p.c && seedMark.meta?.changes) {
     const now = new Date().toISOString();
     await db.batch([
       db.prepare("INSERT INTO packs(title,description,price,photos,active,sort,created_at) VALUES(?,?,?,?,1,1,?)")
