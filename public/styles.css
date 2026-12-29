@@ -288,3 +288,14 @@ img, video { max-width: 100%; }
   .vehicle-grid { grid-template-columns: 1fr 1fr; }
   .vehicle-photo { height: 150px; }
 }
+@media (min-width: 721px) and (max-width: 1024px) {
+  .section { padding: 44px 24px; }
+  .vehicle-grid { grid-template-columns: repeat(2, 1fr); }
+  .vehicle-photo { height: 200px; }
+  .card-form { grid-template-columns: repeat(2, 1fr); }
+  .filters input { min-width: 220px; }
+  .btn { min-height: 46px; }
+}
+@media (min-width: 1025px) {
+  .vehicle-grid { grid-template-columns: repeat(3, 1fr); }
+}
