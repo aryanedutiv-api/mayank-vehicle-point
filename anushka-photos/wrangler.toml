@@ -4,4 +4,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "anushka-photos-db"
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "f3830a9d-fd83-44fb-a9c3-855ad90c6ff7"
