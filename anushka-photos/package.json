@@ -1,1 +1,0 @@
-{"name":"anushka-photos","private":true,"scripts":{"check":"node --check public/app.js && node --check public/admin.js && node --check 'functions/api/[[path]].js'"}}
