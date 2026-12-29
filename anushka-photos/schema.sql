@@ -1,4 +1,0 @@
-CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
-CREATE TABLE IF NOT EXISTS packs (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, description TEXT, price INTEGER, photos TEXT, active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0, created_at TEXT);
-CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, pack_id INTEGER, pack_title TEXT, amount INTEGER, name TEXT, phone TEXT, utr TEXT, status TEXT DEFAULT 'pending', created_at TEXT, updated_at TEXT);
-CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, created_at TEXT);
