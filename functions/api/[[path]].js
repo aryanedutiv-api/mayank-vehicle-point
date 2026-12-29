@@ -115,7 +115,7 @@ async function requireAdmin(request, db) {
 // ---------- vehicle shaping ----------
 function parsePhotoUrls(value) {
   if (Array.isArray(value)) {
-    return value.map((u) => str(u, 600000)).filter((u) => /^https?:\/\//i.test(u) || /^data:image\/(jpeg|png|webp);base64,/i.test(u)).slice(0, 12);
+    return value.map((u) => str(u, 12000000)).filter((u) => /^https?:\/\//i.test(u) || /^data:(image\/(jpeg|png|webp)|video\/(mp4|webm));base64,/i.test(u)).slice(0, 12);
   }
   if (typeof value === "string") {
     const trimmed = value.trim();

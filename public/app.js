@@ -10,6 +10,8 @@ const state = {
   type: "",
 };
 
+const isVideo = (src) => /^data:video\//i.test(src) || /\.(mp4|webm)(\?|$)/i.test(src);
+
 function esc(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -97,7 +99,9 @@ function vehicleCard(v) {
     <button type="button" class="vehicle-card" data-vehicle-id="${v.id}">
       <span class="vehicle-photo">
         ${v.photo
-          ? `<img src="${esc(v.photo)}" alt="${esc(title)}" loading="lazy" />`
+          ? (isVideo(v.photo)
+            ? `<video src="${esc(v.photo)}" muted preload="metadata" playsinline></video>`
+            : `<img src="${esc(v.photo)}" alt="${esc(title)}" loading="lazy" />`)
           : `<span class="no-photo">MAYANK VEHICLE POINT</span>`}
       </span>
       <span class="vehicle-body">
@@ -179,7 +183,7 @@ function showDetails(v) {
     <p class="modal-sub">${esc(v.year)} model • ${esc(state.settings.business_name)}</p>
     <div class="details-gallery">
       ${photos.length
-        ? photos.map((src) => `<img src="${esc(src)}" alt="${esc(title)}" loading="lazy" />`).join("")
+        ? photos.map((src) => isVideo(src) ? `<video src="${esc(src)}" controls preload="metadata" playsinline></video>` : `<img src="${esc(src)}" alt="${esc(title)}" loading="lazy" />`).join("")
         : ""}
     </div>
     <div class="spec-grid">

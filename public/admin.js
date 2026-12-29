@@ -129,9 +129,10 @@ function editVehicle(id) {
   for (const [key, value] of Object.entries(v)) {
     const field = form.elements.namedItem(key);
     if (!field) continue;
-    field.value = key === "photo_urls" ? (value || []).filter((u) => !u.startsWith("data:")).join("\n") : (value ?? "");
+    if (key === "photo_urls") continue;
+    field.value = value ?? "";
   }
-  state.uploadedPhotos = (v.photo_urls || []).filter((u) => u.startsWith("data:"));
+  state.uploadedPhotos = [...(v.photo_urls || [])];
   renderPhotoPreview();
   $("#vehicleSubmitBtn").textContent = "Save Changes";
   $("#vehicleCancelEditBtn").hidden = false;
@@ -178,8 +179,7 @@ $("#vehicleForm").addEventListener("submit", async (e) => {
   const body = formData(form);
   const id = body.id;
   delete body.id;
-  const urlPhotos = String(body.photo_urls || "").split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
-  body.photo_urls = [...state.uploadedPhotos, ...urlPhotos];
+  body.photo_urls = [...state.uploadedPhotos];
   try {
     if (id) {
       await api(`/api/admin/vehicles/${id}`, { method: "PUT", token: adminToken(), body });
@@ -311,10 +311,11 @@ $("#exportCustomersBtn").addEventListener("click", () => {
     ]);
 });
 
-// ---------- photo upload (resize + compress in browser) ----------
+// ---------- photo/video upload (resize + compress in browser) ----------
+const isVideo = (src) => /^data:video\//i.test(src) || /\.(mp4|webm)(\?|$)/i.test(src);
 function renderPhotoPreview() {
   $("#photoPreview").innerHTML = state.uploadedPhotos
-    .map((src, i) => `<span><img src="${src}" alt="" /><button type="button" class="btn btn-danger btn-small" data-remove-photo="${i}">✕</button></span>`)
+    .map((src, i) => `<span>${isVideo(src) ? `<video src="${src}" muted preload="metadata"></video>` : `<img src="${src}" alt="" />`}<button type="button" class="btn btn-danger btn-small" data-remove-photo="${i}">✕</button></span>`)
     .join("");
   $$("[data-remove-photo]").forEach((b) => b.addEventListener("click", () => {
     state.uploadedPhotos.splice(Number(b.dataset.removePhoto), 1);
@@ -337,14 +338,31 @@ function fileToResizedDataUrl(file) {
     img.src = URL.createObjectURL(file);
   });
 }
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 $("#photoUpload").addEventListener("change", async (e) => {
   for (const file of [...e.target.files].slice(0, 8)) {
-    try { state.uploadedPhotos.push(await fileToResizedDataUrl(file)); }
-    catch { adminMsg("Ek photo load nahi hui, dobara try karein.", "error"); }
+    try {
+      if (file.type.startsWith("video/")) {
+        if (file.size > 8 * 1024 * 1024) {
+          adminMsg(`"${file.name}" 8 MB se bada hai — chhota video (15-20 second) upload karein.`, "error");
+          continue;
+        }
+        state.uploadedPhotos.push(await fileToDataUrl(file));
+      } else {
+        state.uploadedPhotos.push(await fileToResizedDataUrl(file));
+      }
+    } catch { adminMsg("Ek file load nahi hui, dobara try karein.", "error"); }
   }
   e.target.value = "";
   renderPhotoPreview();
-  adminMsg(`${state.uploadedPhotos.length} photo ready hai — Save/Add dabane par upload ho jayegi.`);
+  adminMsg(`${state.uploadedPhotos.length} photo/video ready hai — Save/Add dabane par upload ho jayega.`);
 });
 
 // ---------- init ----------

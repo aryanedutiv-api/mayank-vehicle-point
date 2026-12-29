@@ -88,13 +88,11 @@
                 <option value="hidden">Hidden</option>
               </select>
             </label>
-            <label class="wide">Upload Photos (phone/gallery se)
-              <input type="file" id="photoUpload" accept="image/*" multiple />
+            <label class="wide">Photo / Video Upload (phone gallery se direct)
+              <input type="file" id="photoUpload" accept="image/*,video/mp4,video/webm" multiple />
+              <small>Photo kitni bhi, video chhota rakhein (max 8 MB, lagbhag 15-20 second).</small>
             </label>
             <div class="wide photo-preview" id="photoPreview"></div>
-            <label class="wide">Photo URLs (one per line, optional)
-              <textarea name="photo_urls" rows="3" placeholder="https://…/photo1.jpg"></textarea>
-            </label>
             <label class="wide">Features<textarea name="features" rows="2" maxlength="1000" placeholder="Power steering, ABS, Airbags…"></textarea></label>
             <label class="wide">Description<textarea name="description" rows="4" maxlength="3000"></textarea></label>
             <button type="submit" class="btn btn-primary" id="vehicleSubmitBtn">Add Vehicle</button>
