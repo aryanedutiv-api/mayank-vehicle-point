@@ -13,7 +13,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "mayank-vehicle-point-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "2e5360de-4040-4db8-abbb-02823d01daa3"
 
 # ADMIN_PASSWORD is a secret — never commit it here.
 # Set it with:  wrangler pages secret put ADMIN_PASSWORD
