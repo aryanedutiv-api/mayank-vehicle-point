@@ -21,7 +21,6 @@
       <a href="#vehicles" data-filter-link="car">Cars</a>
       <a href="#vehicles" data-filter-link="bike">Bikes</a>
       <a href="#sell">Sell / Exchange</a>
-      <button type="button" class="nav-btn" id="customerAuthBtn">Customer Login</button>
       <button type="button" class="nav-btn nav-btn-ghost" id="adminBtn">Admin</button>
       <button type="button" class="btn btn-whatsapp" data-contact>Contact Us</button>
     </nav>
@@ -34,7 +33,7 @@
       <h1>Mayank Vehicle Point</h1>
       <p class="hero-tagline">BUY <span class="red">•</span> SELL <span class="red">•</span> EXCHANGE</p>
       <p class="hero-sub">Quality pre-owned cars &amp; bikes with full details.
-        Browse freely — login only when you open a vehicle. Talk to us directly on WhatsApp.</p>
+        Browse freely — no login needed. Talk to us directly on WhatsApp.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#vehicles">Browse Vehicles</a>
         <a class="btn btn-outline" href="#sell">Sell Your Vehicle</a>
@@ -46,7 +45,7 @@
     <section id="vehicles" class="section">
       <div class="section-head">
         <h2>Available Cars &amp; Bikes</h2>
-        <p>Click any vehicle to see its full details (customer login required).</p>
+        <p>Click any vehicle to see its full details — no login needed.</p>
       </div>
       <div class="filters" role="search">
         <div class="filter-tabs" id="typeTabs">
@@ -103,7 +102,7 @@
     <section id="admin" class="section" hidden>
       <div class="section-head">
         <h2>Admin Portal</h2>
-        <p>Owner only — manage vehicles, requests, customers and settings.</p>
+        <p>Owner only — manage vehicles, requests and settings.</p>
       </div>
 
       <form id="adminLoginForm" class="card-form narrow">
@@ -118,7 +117,6 @@
             <button type="button" data-tab="vehicles" class="active">Vehicles</button>
             <button type="button" data-tab="add">Add Vehicle</button>
             <button type="button" data-tab="requests">Sell Requests</button>
-            <button type="button" data-tab="customers">Customers</button>
             <button type="button" data-tab="settings">Settings</button>
           </div>
           <button type="button" class="btn btn-outline" id="adminLogoutBtn">Admin Logout</button>
@@ -176,9 +174,6 @@
           <div id="adminRequestList" class="admin-list"></div>
         </div>
 
-        <div data-admin-pane="customers" hidden>
-          <div id="adminCustomerList" class="admin-list"></div>
-        </div>
 
         <div data-admin-pane="settings" hidden>
           <form id="settingsForm" class="card-form">
@@ -203,31 +198,6 @@
     <p id="footerMeta"></p>
     <button type="button" class="btn btn-whatsapp" data-contact>Contact Us on WhatsApp</button>
   </footer>
-
-  <!-- Customer login / register modal -->
-  <div class="modal-backdrop" id="authModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <button type="button" class="modal-close" data-close-auth aria-label="Close">×</button>
-      <h3 id="authTitle">Customer Login</h3>
-      <p class="modal-sub">Login to view full vehicle details.</p>
-      <div class="filter-tabs" id="authTabs">
-        <button type="button" data-auth-tab="login" class="active">Login</button>
-        <button type="button" data-auth-tab="register">New Customer</button>
-      </div>
-      <form id="loginForm" class="stack-form">
-        <label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="13" autocomplete="tel" /></label>
-        <label>4-digit PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" autocomplete="current-password" /></label>
-        <button type="submit" class="btn btn-primary">Login</button>
-      </form>
-      <form id="registerForm" class="stack-form" hidden>
-        <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
-        <label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="13" autocomplete="tel" /></label>
-        <label>Create 4-digit PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" autocomplete="new-password" /></label>
-        <button type="submit" class="btn btn-primary">Register &amp; Continue</button>
-      </form>
-      <p class="form-msg" id="authMsg" role="status"></p>
-    </div>
-  </div>
 
   <!-- Vehicle details modal -->
   <div class="modal-backdrop" id="detailsModal" hidden>

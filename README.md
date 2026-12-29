@@ -3,15 +3,14 @@
 **BUY • SELL • EXCHANGE** — a professional, simple, clean website for a
 cars & bikes buy/sell/exchange business.
 
-- Browse cars and bikes freely; **full details open only after customer
-  login** (mobile number + 4-digit PIN).
+- Browse cars and bikes freely; **full details open for everyone —
+  no customer login**.
 - **No prices anywhere** — not in the database schema, not in the API, not in
   the UI. Customers talk to the business directly.
 - **Contact Us** buttons redirect to the business WhatsApp
   (**+91 7880525654**, seeded by default) with a prefilled message.
 - **Separate Admin Portal** (password-protected) to add / edit / mark sold /
-  delete vehicles, view sell & exchange requests and registered customers,
-  and edit settings (including the WhatsApp number).
+  delete vehicles, view sell & exchange requests and edit settings (including the WhatsApp number).
 - Sell / exchange request form for visitors.
 
 ## Stack

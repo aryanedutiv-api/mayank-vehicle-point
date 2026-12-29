@@ -1,5 +1,5 @@
 // Mayank Vehicle Point — frontend (vanilla JS, no build step)
-// Browsing is open. Full vehicle details require customer login.
+// Browsing and full vehicle details are open — no customer login.
 // No prices are shown anywhere, by design.
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -8,12 +8,9 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const state = {
   settings: { business_name: "Mayank Vehicle Point", whatsapp: "917880525654" },
   type: "",
-  customer: null, // { id, name, mobile }
-  pendingVehicleId: null,
   adminVehicles: [],
 };
 
-const customerToken = () => localStorage.getItem("mvp_customer_token") || "";
 const adminToken = () => localStorage.getItem("mvp_admin_token") || "";
 
 function esc(value) {
@@ -159,26 +156,13 @@ $("#searchInput").addEventListener("input", () => {
 });
 $("#fuelSelect").addEventListener("change", loadVehicles);
 
-// ---------- vehicle details (login-gated) ----------
+// ---------- vehicle details (open, no login) ----------
 async function openVehicle(id) {
-  if (!customerToken()) {
-    state.pendingVehicleId = id;
-    openAuthModal();
-    return;
-  }
   try {
-    const { vehicle } = await api(`/api/vehicles/${id}`, { token: customerToken() });
+    const { vehicle } = await api(`/api/vehicles/${id}`);
     showDetails(vehicle);
   } catch (err) {
-    if (err.code === "LOGIN_REQUIRED") {
-      localStorage.removeItem("mvp_customer_token");
-      state.customer = null;
-      renderCustomerButton();
-      state.pendingVehicleId = id;
-      openAuthModal();
-    } else {
-      toast(err.message);
-    }
+    toast(err.message);
   }
 }
 
@@ -235,85 +219,6 @@ $("#detailsModal").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) e.currentTarget.hidden = true;
 });
 
-// ---------- customer auth ----------
-function renderCustomerButton() {
-  const btn = $("#customerAuthBtn");
-  btn.textContent = state.customer ? `Hi, ${state.customer.name.split(" ")[0]} (Logout)` : "Customer Login";
-}
-
-async function refreshCustomer() {
-  if (!customerToken()) { state.customer = null; renderCustomerButton(); return; }
-  try {
-    const me = await api("/api/auth/me", { token: customerToken() });
-    state.customer = me.customer;
-  } catch {
-    localStorage.removeItem("mvp_customer_token");
-    state.customer = null;
-  }
-  renderCustomerButton();
-}
-
-function openAuthModal() {
-  setMsg($("#authMsg"), "");
-  $("#authModal").hidden = false;
-}
-function closeAuthModal() { $("#authModal").hidden = true; }
-$$("[data-close-auth]").forEach((b) => b.addEventListener("click", closeAuthModal));
-$("#authModal").addEventListener("click", (e) => {
-  if (e.target === e.currentTarget) closeAuthModal();
-});
-
-$("#authTabs").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-auth-tab]");
-  if (!btn) return;
-  $$("#authTabs button").forEach((b) => b.classList.toggle("active", b === btn));
-  const register = btn.dataset.authTab === "register";
-  $("#loginForm").hidden = register;
-  $("#registerForm").hidden = !register;
-  $("#authTitle").textContent = register ? "New Customer Registration" : "Customer Login";
-});
-
-$("#customerAuthBtn").addEventListener("click", async () => {
-  if (state.customer) {
-    try { await api("/api/auth/logout", { method: "POST", token: customerToken() }); } catch { /* ignore */ }
-    localStorage.removeItem("mvp_customer_token");
-    state.customer = null;
-    renderCustomerButton();
-    toast("Logout ho gaya.");
-  } else {
-    openAuthModal();
-  }
-});
-
-async function afterCustomerAuth(data) {
-  localStorage.setItem("mvp_customer_token", data.token);
-  state.customer = data.customer;
-  renderCustomerButton();
-  closeAuthModal();
-  toast(`Welcome, ${data.customer.name}!`);
-  if (state.pendingVehicleId) {
-    const id = state.pendingVehicleId;
-    state.pendingVehicleId = null;
-    openVehicle(id);
-  }
-}
-
-$("#loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try {
-    const data = await api("/api/auth/login", { method: "POST", body: formData(e.currentTarget) });
-    afterCustomerAuth(data);
-  } catch (err) { setMsg($("#authMsg"), err.message, "error"); }
-});
-
-$("#registerForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try {
-    const data = await api("/api/auth/register", { method: "POST", body: formData(e.currentTarget) });
-    afterCustomerAuth(data);
-  } catch (err) { setMsg($("#authMsg"), err.message, "error"); }
-});
-
 // ---------- sell / exchange form ----------
 $("#sellForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -350,7 +255,6 @@ async function showAdminPanel() {
   $("#adminPanel").hidden = false;
   loadAdminVehicles();
   loadAdminRequests();
-  loadAdminCustomers();
   loadAdminSettings();
 }
 
@@ -517,20 +421,6 @@ async function loadAdminRequests() {
   } catch (err) { adminMsg(err.message, "error"); }
 }
 
-async function loadAdminCustomers() {
-  try {
-    const { customers } = await api("/api/admin/customers", { token: adminToken() });
-    $("#adminCustomerList").innerHTML = customers.length
-      ? customers.map((c) => `
-        <div class="admin-row">
-          <div><h4>${esc(c.name)}</h4><p>${esc(c.mobile)} • Registered ${esc(c.created_at)}</p></div>
-          <a class="btn btn-whatsapp btn-small" target="_blank" rel="noopener"
-             href="https://wa.me/91${esc(c.mobile)}">WhatsApp</a>
-        </div>`).join("")
-      : '<p class="empty">Abhi koi customer register nahi hua hai.</p>';
-  } catch (err) { adminMsg(err.message, "error"); }
-}
-
 async function loadAdminSettings() {
   try {
     const { settings } = await api("/api/admin/settings", { token: adminToken() });
@@ -557,7 +447,6 @@ $("#settingsForm").addEventListener("submit", async (e) => {
 // ---------- init ----------
 loadSettings();
 loadVehicles();
-refreshCustomer();
 if (adminToken()) {
   // Keep admin section hidden until opened, but validate the token lazily.
 }

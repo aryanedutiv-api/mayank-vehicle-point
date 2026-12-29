@@ -3,11 +3,8 @@
 // Routes (all JSON):
 //   GET    /api/settings                 public site settings (incl. WhatsApp)
 //   GET    /api/vehicles?type=&q=&fuel=  public listing (summary fields only)
-//   GET    /api/vehicles/:id             full details — customer/admin login required
-//   POST   /api/auth/register            { name, mobile, pin }
-//   POST   /api/auth/login               { mobile, pin }
+//   GET    /api/vehicles/:id             full details — open, no login required
 //   POST   /api/auth/logout
-//   GET    /api/auth/me
 //   POST   /api/sell-requests            visitor sell/exchange request
 //   POST   /api/admin/login              { password }  (ADMIN_PASSWORD secret)
 //   GET    /api/admin/vehicles           all vehicles, full fields
@@ -16,14 +13,12 @@
 //   DELETE /api/admin/vehicles/:id
 //   GET    /api/admin/sell-requests
 //   PATCH  /api/admin/sell-requests/:id  { status }
-//   GET    /api/admin/customers
 //   GET    /api/admin/settings
 //   PUT    /api/admin/settings           { whatsapp, phone, address, hours, ... }
 //
 // There is deliberately no price field anywhere in this API.
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
-const CUSTOMER_SESSION_DAYS = 30;
 const ADMIN_SESSION_DAYS = 7;
 
 function json(data, status = 200) {
@@ -43,9 +38,6 @@ function randomHex(bytes = 32) {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);
   return [...buf].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function hashPin(pin, salt) {
-  return sha256Hex(`${salt}:${pin}`);
 }
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -67,7 +59,6 @@ function normalizeMobile(v) {
   return digits;
 }
 const isValidMobile = (m) => /^[6-9]\d{9}$/.test(m);
-const isValidPin = (p) => /^\d{4}$/.test(String(p ?? ""));
 
 async function readBody(request) {
   try {
@@ -112,11 +103,6 @@ async function getSession(request, db) {
   return row;
 }
 
-async function requireCustomer(request, db) {
-  const session = await getSession(request, db);
-  if (!session) return { error: fail("Login required to view vehicle details.", 401, "LOGIN_REQUIRED") };
-  return { session };
-}
 async function requireAdmin(request, db) {
   const session = await getSession(request, db);
   if (!session || session.role !== "admin") {
@@ -145,7 +131,7 @@ function parsePhotoUrls(value) {
 }
 
 function publicVehicle(row) {
-  // Summary only — full details are behind customer login.
+  // Summary fields for the listing grid.
   const photos = parsePhotoUrls(row.photo_urls);
   return {
     id: row.id,
@@ -266,8 +252,6 @@ export async function onRequest(context) {
 
     const vehicleMatch = route.match(/^vehicles\/(\d+)$/);
     if (vehicleMatch && method === "GET") {
-      const { error } = await requireCustomer(request, db);
-      if (error) return error;
       const row = await db
         .prepare("SELECT * FROM vehicles WHERE id = ? AND status != 'hidden'")
         .bind(Number(vehicleMatch[1]))
@@ -301,66 +285,6 @@ export async function onRequest(context) {
         )
         .run();
       return json({ ok: true, message: "Request received. We will contact you soon." }, 201);
-    }
-
-    // ----- customer auth -----
-    if (route === "auth/register" && method === "POST") {
-      const body = await readBody(request);
-      const name = str(body.name, 80);
-      const mobile = normalizeMobile(body.mobile);
-      const pin = String(body.pin ?? "");
-      if (!name) return fail("Please enter your name.");
-      if (!isValidMobile(mobile)) return fail("Please enter a valid 10-digit mobile number.");
-      if (!isValidPin(pin)) return fail("PIN must be exactly 4 digits.");
-      const existing = await db
-        .prepare("SELECT id FROM customers WHERE mobile = ?")
-        .bind(mobile)
-        .first();
-      if (existing) return fail("This mobile number is already registered. Please login.", 409);
-      const salt = randomHex(16);
-      const inserted = await db
-        .prepare(
-          "INSERT INTO customers (name, mobile, pin_salt, pin_hash) VALUES (?, ?, ?, ?) RETURNING id"
-        )
-        .bind(name, mobile, salt, await hashPin(pin, salt))
-        .first();
-      const token = await createSession(db, "customer", inserted.id, CUSTOMER_SESSION_DAYS);
-      return json({ ok: true, token, customer: { id: inserted.id, name, mobile } }, 201);
-    }
-
-    if (route === "auth/login" && method === "POST") {
-      const body = await readBody(request);
-      const mobile = normalizeMobile(body.mobile);
-      const pin = String(body.pin ?? "");
-      if (!isValidMobile(mobile) || !isValidPin(pin)) {
-        return fail("Enter your 10-digit mobile number and 4-digit PIN.", 401);
-      }
-      const customer = await db
-        .prepare("SELECT * FROM customers WHERE mobile = ?")
-        .bind(mobile)
-        .first();
-      if (!customer || !timingSafeEqual(customer.pin_hash, await hashPin(pin, customer.pin_salt))) {
-        return fail("Mobile number or PIN is incorrect.", 401);
-      }
-      const token = await createSession(db, "customer", customer.id, CUSTOMER_SESSION_DAYS);
-      return json({
-        ok: true,
-        token,
-        customer: { id: customer.id, name: customer.name, mobile: customer.mobile },
-      });
-    }
-
-    if (route === "auth/me" && method === "GET") {
-      const session = await getSession(request, db);
-      if (!session) return fail("Not logged in.", 401, "LOGIN_REQUIRED");
-      return json({
-        ok: true,
-        role: session.role,
-        customer:
-          session.role === "customer"
-            ? { id: session.customer_id, name: session.customer_name, mobile: session.customer_mobile }
-            : null,
-      });
     }
 
     if (route === "auth/logout" && method === "POST") {
@@ -453,14 +377,6 @@ export async function onRequest(context) {
         return json({ ok: true });
       }
 
-      if (route === "admin/customers" && method === "GET") {
-        const { results } = await db
-          .prepare(
-            "SELECT id, name, mobile, created_at FROM customers ORDER BY created_at DESC LIMIT 500"
-          )
-          .all();
-        return json({ ok: true, customers: results || [] });
-      }
 
       if (route === "admin/settings" && method === "GET") {
         return json({ ok: true, settings: await readSettings(db) });

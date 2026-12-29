@@ -91,8 +91,8 @@ Note: with CLI deploys, the D1 binding comes from `wrangler.toml`, so the
    add address / hours / phone if wanted, Save.
 3. **Admin → Add Vehicle**: add the first car/bike with full details and
    photo URLs. There is intentionally **no price field**.
-4. Test as a customer: click the vehicle → register with mobile + 4-digit
-   PIN → full details open → **Contact Us on WhatsApp** opens
+4. Test as a visitor: click the vehicle → full details open directly
+   (no login) → **Contact Us on WhatsApp** opens
    `https://wa.me/917880525654` with a prefilled message.
 5. Optional: add a custom domain in Pages project → **Custom domains**.
 6. Optional: replace the SVG logo with the original PNG — see README
