@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Anushka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="glow glow1"></div><div class="glow glow2"></div>
+<div class="admin-wrap">
+  <header style="padding-top:26px"><h1 style="font-size:clamp(38px,9vw,58px)">Anushka</h1><p class="tagline">Admin Portal</p></header>
+
+  <section id="loginSection" class="pay-card" style="margin-top:22px">
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary" type="submit">Login</button>
+      <p class="error" id="loginError"></p>
+    </form>
+    <p style="text-align:center;margin-top:14px"><a href="/" style="color:var(--pink2)">← Back to Website</a></p>
+  </section>
+
+  <section id="adminSection" hidden>
+    <div class="tabs">
+      <button class="tab active" data-tab="orders">💖 Orders</button>
+      <button class="tab" data-tab="packs">📸 Photo Packs</button>
+      <button class="tab" data-tab="settings">⚙️ Settings</button>
+      <button class="tab" id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="panel" id="tab-orders">
+      <div class="row-btns" style="margin:0 0 16px">
+        <button class="btn btn-ghost btn-small" id="refreshOrders">↻ Refresh</button>
+        <button class="btn btn-ghost btn-small" id="exportOrders">⬇ Excel / CSV Export</button>
+      </div>
+      <div id="ordersList"><p class="loading">Loading…</p></div>
+    </div>
+
+    <div class="panel" id="tab-packs" hidden>
+      <button class="btn btn-primary" id="addPackBtn" style="width:auto;margin-bottom:18px">➕ Add New Pack</button>
+      <form id="packForm" hidden>
+        <input type="hidden" id="packId">
+        <div class="grid2">
+          <label>Pack Title<input id="packTitle" required placeholder="Exclusive Pack"></label>
+          <label>Price (₹) — QR me yahi amount fix hoga<input id="packPrice" type="number" min="1" required placeholder="90"></label>
+        </div>
+        <label>Description<input id="packDesc" placeholder="10 exclusive photos"></label>
+        <div class="grid2">
+          <label>Sort Order (chhota number = pehle)<input id="packSort" type="number" value="0"></label>
+          <label>Active?<select id="packActive"><option value="1">Yes — website par dikhao</option><option value="0">No — chhupao</option></select></label>
+        </div>
+        <label>Photos Upload (phone gallery se direct, multiple select kar sakte ho)
+          <input id="packFiles" type="file" accept="image/*" multiple>
+        </label>
+        <div class="thumbs" id="packThumbs"></div>
+        <div class="row-btns">
+          <button class="btn btn-primary" type="submit" style="width:auto">Save Pack</button>
+          <button class="btn btn-ghost" type="button" id="cancelPack">Cancel</button>
+        </div>
+        <p class="error" id="packError"></p>
+      </form>
+      <div id="packsList" style="margin-top:18px"></div>
+    </div>
+
+    <div class="panel" id="tab-settings" hidden>
+      <form id="settingsForm">
+        <div class="grid2">
+          <label>Site Name<input id="setSiteName"></label>
+          <label>Tagline<input id="setTagline"></label>
+        </div>
+        <label>UPI ID (payment isi par aayega)<input id="setUpi" placeholder="yourname@okbank"></label>
+        <label>Telegram Bot Token<input id="setTgToken" placeholder="123456:ABC-DEF..."></label>
+        <label>Telegram Chat ID<input id="setTgChat" placeholder="123456789"></label>
+        <small class="hint">
+          <b>Telegram free alert setup:</b> 1) Telegram me <b>@BotFather</b> ko /newbot bhejo, bot banao, token copy karke upar daalo.
+          2) Apne bot ko Telegram me kholkar /start bhejo. 3) Browser me
+          <b>api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</b> kholo, wahan "chat":{"id":...} me jo number hai wahi Chat ID hai.
+          Phir Save karke Test Alert dabao.
+        </small>
+        <div class="row-btns"><button class="btn btn-ghost btn-small" type="button" id="tgTest">Send Test Alert</button></div>
+        <label>Change Admin Password (khali chhodo agar nahi badalna)<input id="setNewPassword" type="password" autocomplete="new-password"></label>
+        <button class="btn btn-primary" type="submit" style="width:auto;margin-top:10px">Save Settings</button>
+        <p class="error" id="settingsMsg"></p>
+      </form>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anushka — Exclusive Photo Packs</title>
+<meta name="description" content="Exclusive photo packs. Pay via UPI and unlock instantly after verification.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<div class="glow glow1"></div><div class="glow glow2"></div>
+<header>
+  <div class="crown">♛</div>
+  <h1 id="siteName">Anushka</h1>
+  <p class="tagline" id="tagline">Exclusive Photo Packs</p>
+  <div class="badges"><span>🔒 Private</span><span>⚡ Fast Unlock</span><span>💖 Exclusive</span></div>
+</header>
+
+<main>
+  <section id="packsSection">
+    <h2 class="section-title">Choose Your Pack</h2>
+    <div id="packs" class="packs"><p class="loading">Loading packs…</p></div>
+    <div class="how">
+      <h3>How it works</h3>
+      <ol>
+        <li>Choose a pack &amp; enter your name and mobile number</li>
+        <li>Pay the exact amount on the UPI QR shown</li>
+        <li>Enter your 12-digit UTR number</li>
+        <li>Photos unlock here after verification — keep this page open 💖</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="paySection" hidden>
+    <button class="back" id="backBtn">← All Packs</button>
+    <div class="pay-card">
+      <h2 id="payTitle"></h2>
+      <p class="pay-amount" id="payAmount"></p>
+      <form id="detailsForm">
+        <label>Your Name<input id="custName" required maxlength="80" placeholder="Enter your name" autocomplete="name"></label>
+        <label>Mobile / WhatsApp Number<input id="custPhone" required inputmode="tel" maxlength="15" placeholder="9876543210" autocomplete="tel"></label>
+      </form>
+      <div class="qr-wrap"><div id="qr"></div></div>
+      <p class="qr-note">Scan with GPay / PhonePe / Paytm — amount is fixed</p>
+      <a id="upiAppBtn" class="btn btn-primary" href="#">📱 Pay with UPI App</a>
+      <div class="upi-row"><span id="upiIdText"></span><button id="copyUpi" class="btn btn-small" type="button">Copy UPI ID</button></div>
+      <form id="utrForm">
+        <label>After payment, enter 12-digit UTR number
+          <input id="utr" required inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="e.g. 512345678901">
+        </label>
+        <button class="btn btn-primary" type="submit" id="submitBtn">Submit &amp; Unlock Photos 💖</button>
+        <p class="error" id="payError"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="statusSection" hidden>
+    <div class="pay-card center">
+      <div id="statusIcon" class="status-icon">⏳</div>
+      <h2 id="statusTitle">Verifying your payment…</h2>
+      <p id="statusText">Please wait, this usually takes a few minutes. Keep this page open — photos will unlock here automatically.</p>
+      <p class="error" id="statusError"></p>
+    </div>
+    <div id="gallery" class="gallery" hidden></div>
+    <button class="back" id="statusBack" hidden>← All Packs</button>
+  </section>
+</main>
+<footer><p>© <span id="year"></span> <span id="footName">Anushka</span> • All photos are private &amp; watermarked</p></footer>
+<div id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
