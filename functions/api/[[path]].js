@@ -12,6 +12,7 @@
 //   PUT    /api/admin/vehicles/:id       update vehicle (incl. status)
 //   DELETE /api/admin/vehicles/:id
 //   GET    /api/admin/sell-requests
+//   GET    /api/admin/customers          registered customers + sell-request leads
 //   PATCH  /api/admin/sell-requests/:id  { status }
 //   GET    /api/admin/settings
 //   PUT    /api/admin/settings           { whatsapp, phone, address, hours, ... }
@@ -114,7 +115,7 @@ async function requireAdmin(request, db) {
 // ---------- vehicle shaping ----------
 function parsePhotoUrls(value) {
   if (Array.isArray(value)) {
-    return value.map((u) => str(u, 1000)).filter((u) => /^https?:\/\//i.test(u)).slice(0, 12);
+    return value.map((u) => str(u, 600000)).filter((u) => /^https?:\/\//i.test(u) || /^data:image\/(jpeg|png|webp);base64,/i.test(u)).slice(0, 12);
   }
   if (typeof value === "string") {
     const trimmed = value.trim();
@@ -377,6 +378,14 @@ export async function onRequest(context) {
         return json({ ok: true });
       }
 
+
+      if (route === "admin/customers" && method === "GET") {
+        const [registered, leads] = await Promise.all([
+          db.prepare("SELECT id, name, mobile, created_at FROM customers ORDER BY created_at DESC LIMIT 500").all(),
+          db.prepare("SELECT * FROM sell_requests ORDER BY created_at DESC, id DESC LIMIT 500").all(),
+        ]);
+        return json({ ok: true, customers: registered.results || [], leads: leads.results || [] });
+      }
 
       if (route === "admin/settings" && method === "GET") {
         return json({ ok: true, settings: await readSettings(db) });

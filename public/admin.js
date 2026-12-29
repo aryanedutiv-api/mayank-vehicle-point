@@ -3,7 +3,7 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const state = { settings: {}, adminVehicles: [] };
+const state = { settings: {}, adminVehicles: [], adminRequests: [], adminCustomers: [], adminLeads: [], uploadedPhotos: [] };
 const adminToken = () => localStorage.getItem("mvp_admin_token") || "";
 
 function esc(value) {
@@ -56,6 +56,7 @@ async function showAdminPanel() {
   $("#adminPanel").hidden = false;
   loadAdminVehicles();
   loadAdminRequests();
+  loadAdminCustomers();
   loadAdminSettings();
 }
 
@@ -93,11 +94,16 @@ async function loadAdminVehicles() {
     $("#adminVehicleList").innerHTML = vehicles.length
       ? vehicles.map((v) => `
         <div class="admin-row">
-          <div>
+          <div class="admin-row-main">
+            ${(v.photo_urls && v.photo_urls[0]) ? `<img class="admin-thumb" src="${esc(v.photo_urls[0])}" alt="" loading="lazy" />` : ""}
+            <div>
             <h4>${esc(v.brand)} ${esc(v.model)} ${esc(v.variant)}
               <span class="badge badge-${esc(v.type)}">${esc(v.type)}</span>
               <span class="badge badge-${esc(v.status)}">${esc(v.status)}</span></h4>
-            <p>${esc(v.year)} • ${esc(v.fuel)} • ${Number(v.km_driven || 0).toLocaleString("en-IN")} km • ${esc(v.registration)}</p>
+            <p>${esc(v.year)} • ${esc(v.fuel)}${v.transmission ? " • " + esc(v.transmission) : ""} • ${Number(v.km_driven || 0).toLocaleString("en-IN")} km${v.color ? " • " + esc(v.color) : ""}${v.owner_count ? " • Owner " + esc(v.owner_count) : ""}</p>
+            <p>${esc(v.registration)}${v.insurance ? " • Insurance: " + esc(v.insurance) : ""}</p>
+            ${v.features ? `<p>${esc(v.features)}</p>` : ""}
+            </div>
           </div>
           <div class="admin-actions">
             <button type="button" class="btn btn-outline btn-small" data-edit="${v.id}">Edit</button>
@@ -123,8 +129,10 @@ function editVehicle(id) {
   for (const [key, value] of Object.entries(v)) {
     const field = form.elements.namedItem(key);
     if (!field) continue;
-    field.value = key === "photo_urls" ? (value || []).join("\n") : (value ?? "");
+    field.value = key === "photo_urls" ? (value || []).filter((u) => !u.startsWith("data:")).join("\n") : (value ?? "");
   }
+  state.uploadedPhotos = (v.photo_urls || []).filter((u) => u.startsWith("data:"));
+  renderPhotoPreview();
   $("#vehicleSubmitBtn").textContent = "Save Changes";
   $("#vehicleCancelEditBtn").hidden = false;
   $('[data-tab="add"]').click();
@@ -135,6 +143,8 @@ function resetVehicleForm() {
   const form = $("#vehicleForm");
   form.reset();
   form.elements.namedItem("id").value = "";
+  state.uploadedPhotos = [];
+  renderPhotoPreview();
   $("#vehicleSubmitBtn").textContent = "Add Vehicle";
   $("#vehicleCancelEditBtn").hidden = true;
 }
@@ -168,6 +178,8 @@ $("#vehicleForm").addEventListener("submit", async (e) => {
   const body = formData(form);
   const id = body.id;
   delete body.id;
+  const urlPhotos = String(body.photo_urls || "").split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
+  body.photo_urls = [...state.uploadedPhotos, ...urlPhotos];
   try {
     if (id) {
       await api(`/api/admin/vehicles/${id}`, { method: "PUT", token: adminToken(), body });
@@ -185,6 +197,7 @@ $("#vehicleForm").addEventListener("submit", async (e) => {
 async function loadAdminRequests() {
   try {
     const { requests } = await api("/api/admin/sell-requests", { token: adminToken() });
+    state.adminRequests = requests;
     $("#adminRequestList").innerHTML = requests.length
       ? requests.map((r) => `
         <div class="admin-row">
@@ -241,6 +254,98 @@ $("#settingsForm").addEventListener("submit", async (e) => {
   } catch (err) { adminMsg(err.message, "error"); }
 });
 
+
+
+// ---------- customers ----------
+async function loadAdminCustomers() {
+  try {
+    const { customers, leads } = await api("/api/admin/customers", { token: adminToken() });
+    state.adminCustomers = customers;
+    state.adminLeads = leads;
+    const rows = [
+      ...leads.map((r) => ({ name: r.name, mobile: r.mobile, detail: `${r.intent === "exchange" ? "Exchange" : "Sell"}: ${r.brand || ""} ${r.model || ""} ${r.year || ""}`.trim(), status: r.status, date: r.created_at })),
+      ...customers.map((c) => ({ name: c.name, mobile: c.mobile, detail: "Registered customer", status: "", date: c.created_at })),
+    ];
+    $("#adminCustomerList").innerHTML = rows.length
+      ? rows.map((r) => `
+        <div class="admin-row">
+          <div>
+            <h4>${esc(r.name)} — ${esc(r.mobile)}</h4>
+            <p>${esc(r.detail)}${r.status ? " • " + esc(r.status) : ""} • ${esc(r.date)}</p>
+          </div>
+          <div class="admin-actions">
+            <a class="btn btn-whatsapp btn-small" target="_blank" rel="noopener" href="https://wa.me/91${esc(r.mobile)}">WhatsApp</a>
+            <a class="btn btn-outline btn-small" href="tel:+91${esc(r.mobile)}">Call</a>
+          </div>
+        </div>`).join("")
+      : '<p class="empty">Abhi koi customer data nahi hai. Sell/Exchange form se jo request aayegi, wo yahan dikhegi.</p>';
+  } catch (err) { adminMsg(err.message, "error"); }
+}
+
+// ---------- Excel (CSV) export ----------
+function downloadCsv(filename, headers, rows) {
+  const cell = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const csv = "\ufeff" + [headers, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("#exportVehiclesBtn").addEventListener("click", () => {
+  downloadCsv("mayank-vehicles.csv",
+    ["ID", "Type", "Brand", "Model", "Variant", "Year", "Fuel", "Transmission", "KM Driven", "Owner", "Color", "Registration", "Insurance", "Status", "Features", "Description"],
+    state.adminVehicles.map((v) => [v.id, v.type, v.brand, v.model, v.variant, v.year, v.fuel, v.transmission, v.km_driven, v.owner_count, v.color, v.registration, v.insurance, v.status, v.features, v.description]));
+});
+$("#exportRequestsBtn").addEventListener("click", () => {
+  downloadCsv("mayank-sell-requests.csv",
+    ["ID", "Name", "Mobile", "Intent", "Type", "Brand", "Model", "Year", "KM Driven", "Message", "Status", "Date"],
+    state.adminRequests.map((r) => [r.id, r.name, r.mobile, r.intent, r.type, r.brand, r.model, r.year, r.km_driven, r.message, r.status, r.created_at]));
+});
+$("#exportCustomersBtn").addEventListener("click", () => {
+  downloadCsv("mayank-customers.csv",
+    ["Name", "Mobile", "Detail", "Status", "Date"],
+    [
+      ...state.adminLeads.map((r) => [r.name, r.mobile, `${r.intent}: ${r.brand || ""} ${r.model || ""} ${r.year || ""}`.trim(), r.status, r.created_at]),
+      ...state.adminCustomers.map((c) => [c.name, c.mobile, "Registered customer", "", c.created_at]),
+    ]);
+});
+
+// ---------- photo upload (resize + compress in browser) ----------
+function renderPhotoPreview() {
+  $("#photoPreview").innerHTML = state.uploadedPhotos
+    .map((src, i) => `<span><img src="${src}" alt="" /><button type="button" class="btn btn-danger btn-small" data-remove-photo="${i}">✕</button></span>`)
+    .join("");
+  $$("[data-remove-photo]").forEach((b) => b.addEventListener("click", () => {
+    state.uploadedPhotos.splice(Number(b.dataset.removePhoto), 1);
+    renderPhotoPreview();
+  }));
+}
+function fileToResizedDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+$("#photoUpload").addEventListener("change", async (e) => {
+  for (const file of [...e.target.files].slice(0, 8)) {
+    try { state.uploadedPhotos.push(await fileToResizedDataUrl(file)); }
+    catch { adminMsg("Ek photo load nahi hui, dobara try karein.", "error"); }
+  }
+  e.target.value = "";
+  renderPhotoPreview();
+  adminMsg(`${state.uploadedPhotos.length} photo ready hai — Save/Add dabane par upload ho jayegi.`);
+});
 
 // ---------- init ----------
 if (adminToken()) showAdminPanel();

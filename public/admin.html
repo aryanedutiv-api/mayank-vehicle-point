@@ -26,7 +26,7 @@
     <section id="admin" class="section">
       <div class="section-head">
         <h2>Admin Portal</h2>
-        <p>Owner only — manage vehicles, requests and settings.</p>
+        <p>Owner only — manage vehicles, customers, requests and settings.</p>
       </div>
 
       <form id="adminLoginForm" class="card-form narrow">
@@ -41,6 +41,7 @@
             <button type="button" data-tab="vehicles" class="active">Vehicles</button>
             <button type="button" data-tab="add">Add Vehicle</button>
             <button type="button" data-tab="requests">Sell Requests</button>
+            <button type="button" data-tab="customers">Customers</button>
             <button type="button" data-tab="settings">Settings</button>
           </div>
           <button type="button" class="btn btn-outline" id="adminLogoutBtn">Admin Logout</button>
@@ -48,6 +49,9 @@
         <p class="form-msg" id="adminMsg" role="status"></p>
 
         <div data-admin-pane="vehicles">
+          <div class="export-bar">
+            <button type="button" class="btn btn-outline btn-small" id="exportVehiclesBtn">⬇ Excel (Vehicles)</button>
+          </div>
           <div id="adminVehicleList" class="admin-list"></div>
         </div>
 
@@ -84,7 +88,11 @@
                 <option value="hidden">Hidden</option>
               </select>
             </label>
-            <label class="wide">Photo URLs (one per line)
+            <label class="wide">Upload Photos (phone/gallery se)
+              <input type="file" id="photoUpload" accept="image/*" multiple />
+            </label>
+            <div class="wide photo-preview" id="photoPreview"></div>
+            <label class="wide">Photo URLs (one per line, optional)
               <textarea name="photo_urls" rows="3" placeholder="https://…/photo1.jpg"></textarea>
             </label>
             <label class="wide">Features<textarea name="features" rows="2" maxlength="1000" placeholder="Power steering, ABS, Airbags…"></textarea></label>
@@ -95,7 +103,17 @@
         </div>
 
         <div data-admin-pane="requests" hidden>
+          <div class="export-bar">
+            <button type="button" class="btn btn-outline btn-small" id="exportRequestsBtn">⬇ Excel (Sell Requests)</button>
+          </div>
           <div id="adminRequestList" class="admin-list"></div>
+        </div>
+
+        <div data-admin-pane="customers" hidden>
+          <div class="export-bar">
+            <button type="button" class="btn btn-outline btn-small" id="exportCustomersBtn">⬇ Excel (Customers)</button>
+          </div>
+          <div id="adminCustomerList" class="admin-list"></div>
         </div>
 
 

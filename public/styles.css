@@ -13,6 +13,7 @@
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -220,3 +221,9 @@ a { color: inherit; }
   .main-nav a { font-size: 14px; }
   .section { padding: 38px 14px; }
 }
+
+.admin-thumb { width: 110px; height: 74px; object-fit: cover; border-radius: 10px; background: #111; flex: none; }
+.admin-row-main { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.photo-preview { display: flex; gap: 8px; flex-wrap: wrap; }
+.photo-preview img { width: 90px; height: 64px; object-fit: cover; border-radius: 8px; }
+.export-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
