@@ -62,10 +62,11 @@ async function showAdminPanel() {
 
 $("#adminLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const form = e.currentTarget;
   try {
-    const data = await api("/api/admin/login", { method: "POST", body: formData(e.currentTarget) });
+    const data = await api("/api/admin/login", { method: "POST", body: formData(form) });
     localStorage.setItem("mvp_admin_token", data.token);
-    e.currentTarget.reset();
+    form.reset();
     setMsg($("#adminLoginMsg"), "");
     showAdminPanel();
   } catch (err) { setMsg($("#adminLoginMsg"), err.message, "error"); }
